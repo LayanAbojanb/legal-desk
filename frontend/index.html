@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal Desk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p id="mock-banner" hidden>מצב דמה: התשובות קבועות מראש ולא מגיעות מה-Backend</p>
+
+  <main>
+    <header>
+      <h1>Legal Desk</h1>
+      <p>שאלות על תיק לקראת פגישה עם לקוח. כל תשובה מוצגת עם המקור שלה.</p>
+    </header>
+
+    <form id="ask-form">
+      <div class="row">
+        <label for="case">תיק</label>
+        <select id="case" required></select>
+      </div>
+
+      <fieldset class="row">
+        <legend>איפה לחפש</legend>
+        <label><input type="radio" name="scope" value="case" checked> מסמכי התיק</label>
+        <label><input type="radio" name="scope" value="public"> מידע ציבורי</label>
+      </fieldset>
+
+      <div class="row">
+        <label for="question">שאלה</label>
+        <textarea id="question" rows="3" required
+          placeholder="לדוגמה: מה תקופת ההודעה המוקדמת ומתי הפגישה הבאה?"></textarea>
+      </div>
+
+      <button id="send" type="submit">שליחת שאלה</button>
+      <p id="error" role="alert" hidden></p>
+    </form>
+
+    <!-- כל תשובה נוספת מעל הקודמת, כך שבדמו רואים את המועד לפני ואחרי השינוי -->
+    <section id="answers" aria-live="polite" aria-label="תשובות"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
