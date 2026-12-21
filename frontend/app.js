@@ -31,7 +31,7 @@ async function callApi(path, options) {
 }
 
 async function loadCases() {
-  const cases = await callApi("/api/cases"); // ["101A", "202B"]
+  const cases = await callApi("/api/cases"); // ["A-101", "B-202"]
   for (const id of cases) $("case").append(new Option(id, id));
 }
 

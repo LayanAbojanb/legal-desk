@@ -13,12 +13,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MEETINGS_FILE = HERE.parent / "mcp_server" / "meetings.json"
 DEFAULT_MEETINGS = {
-    "101A": {"start": "2030-05-12T10:00:00", "tz": "Asia/Jerusalem"},
-    "202B": None,
+    "A-101": {"start": "2030-05-12T10:00:00", "tz": "Asia/Jerusalem"},
+    "B-202": None,
 }
 NOTICE = {
-    "101A": {"days": 45, "doc": "נספח תיקון להסכם השירותים", "section": "2", "page": 1},
-    "202B": {"days": 90, "doc": "הסכם שירותים נפרד", "section": "4", "page": 1},
+    "A-101": {"days": 45, "doc": "נספח תיקון להסכם השירותים", "section": "2", "page": 1},
+    "B-202": {"days": 90, "doc": "הסכם שירותים נפרד", "section": "4", "page": 1},
 }
 
 
@@ -50,7 +50,7 @@ def answer(case_id, scope, question):
             "answer": text, "found": True, "meeting": None,
             "sources": [{"type": "public", "name": name, "publisher": "כל-זכות",
                          "url": url, "section": section}],
-            "retrieved": [{"case_id": "101A", "doc": name, "section": section, "text": text}],
+            "retrieved": [{"case_id": "A-101", "doc": name, "section": section, "text": text}],
         }
 
     if "הודעה" not in question:

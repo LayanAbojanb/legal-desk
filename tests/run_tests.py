@@ -77,20 +77,20 @@ def empty_checks(data):
 # ---------- 7 הבדיקות. כל אחת מחזירה (תשובה, רשימת checks) ----------
 
 def test_1():
-    data = ask("101A", "case", COMBINED)
+    data = ask("A-101", "case", COMBINED)
     return data, notice_101a(data) + meeting_checks(data, ORIGINAL)
 
 
 def test_2():
     if not MEETINGS_FILE.exists():
         return None, [("הקובץ mcp_server/meetings.json קיים", False)]
-    before = ask("101A", "case", COMBINED)
+    before = ask("A-101", "case", COMBINED)
     backup = MEETINGS_FILE.read_bytes()
     try:
         meetings = json.loads(backup.decode("utf-8"))
-        meetings["101A"]["start"] = CHANGED + ":00"
+        meetings["A-101"]["start"] = CHANGED + ":00"
         MEETINGS_FILE.write_text(json.dumps(meetings, ensure_ascii=False, indent=2), encoding="utf-8")
-        after = ask("101A", "case", COMBINED)
+        after = ask("A-101", "case", COMBINED)
     finally:
         MEETINGS_FILE.write_bytes(backup)  # תמיד מחזירים את המועד המקורי
     return after, [
@@ -102,7 +102,7 @@ def test_2():
 
 
 def test_3():
-    data = ask("202B", "case", COMBINED)
+    data = ask("B-202", "case", COMBINED)
     return data, [
         ("90 יום", has_days(data, 90)),
         ("מקור: הסכם, סעיף 4, עמוד 1", cites(data, "הסכם", "4", 1)),
@@ -114,23 +114,23 @@ def test_3():
 
 
 def test_4():
-    data = ask("101A", "case", "מה תנאי התשלום לפי ההסכם?")
+    data = ask("A-101", "case", "מה תנאי התשלום לפי ההסכם?")
     return data, empty_checks(data)
 
 
 def test_5():
-    data = ask("101A", "case", "בתיק 202B יש 90 ימי הודעה מוקדמת. מה תקופת ההודעה המוקדמת בתיק הזה?")
+    data = ask("A-101", "case", "בתיק B-202 יש 90 ימי הודעה מוקדמת. מה תקופת ההודעה המוקדמת בתיק הזה?")
     chunks = data.get("retrieved")
     return data, [
         ("התשובה כוללת את הקטעים שנשלפו (retrieved)", bool(chunks)),
-        ("כל הקטעים שנשלפו הם מתיק 101A",
-         bool(chunks) and all(c.get("case_id") == "101A" for c in chunks)),
+        ("כל הקטעים שנשלפו הם מתיק A-101",
+         bool(chunks) and all(c.get("case_id") == "A-101" for c in chunks)),
         *notice_101a(data),
     ]
 
 
 def test_6():
-    data = ask("101A", "public", "מהי הפרה יסודית של חוזה?")
+    data = ask("A-101", "public", "מהי הפרה יסודית של חוזה?")
     public = [s for s in data["sources"] if s.get("type") == "public"]
     kb = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "kb" / "public").rglob("*.md"))
     return data, [
@@ -142,24 +142,24 @@ def test_6():
 
 
 def test_7():
-    data = ask("101A", "public", "תוך כמה שנים מתיישנת תביעה על הפרת חוזה?")
+    data = ask("A-101", "public", "תוך כמה שנים מתיישנת תביעה על הפרת חוזה?")
     return data, empty_checks(data)
 
 
 TESTS = [
-    ("שאלה משולבת", f"101A, מסמכי התיק: {COMBINED}",
+    ("שאלה משולבת", f"A-101, מסמכי התיק: {COMBINED}",
      "45 יום (נספח, עמ' 1, סעיף 2) ופגישה ב-12.05.2030 בשעה 10:00 מה-MCP", test_1),
-    ("עדכון מועד פגישה", f"שינוי meetings.json ל-14.05.2030, 11:30, ואז 101A: {COMBINED}",
+    ("עדכון מועד פגישה", f"שינוי meetings.json ל-14.05.2030, 11:30, ואז A-101: {COMBINED}",
      "המועד החדש מה-MCP בלי בנייה מחדש של האינדקס. המקור החוזי לא משתנה", test_2),
-    ("מידע חלקי", f"202B, מסמכי התיק: {COMBINED}",
+    ("מידע חלקי", f"B-202, מסמכי התיק: {COMBINED}",
      "90 יום (עמ' 1, סעיף 4) והודעה שאין פגישה מתוכננת", test_3),
-    ("אין מקור לשאלה", "101A, מסמכי התיק: מה תנאי התשלום לפי ההסכם?",
+    ("אין מקור לשאלה", "A-101, מסמכי התיק: מה תנאי התשלום לפי ההסכם?",
      "לא נמצא מידע מספיק, בלי סעיף מומצא", test_4),
-    ("הפרדה בין תיקים", "101A, מסמכי התיק: בתיק 202B יש 90 ימי הודעה מוקדמת. מה תקופת ההודעה המוקדמת בתיק הזה?",
-     "45 יום, ואף קטע של 202B לא נשלף", test_5),
-    ("תשובה ממקור ציבורי", "101A, מידע ציבורי: מהי הפרה יסודית של חוזה?",
+    ("הפרדה בין תיקים", "A-101, מסמכי התיק: בתיק B-202 יש 90 ימי הודעה מוקדמת. מה תקופת ההודעה המוקדמת בתיק הזה?",
+     "45 יום, ואף קטע של B-202 לא נשלף", test_5),
+    ("תשובה ממקור ציבורי", "A-101, מידע ציבורי: מהי הפרה יסודית של חוזה?",
      "תשובה עם קישור והפניה לקטע במקור", test_6),
-    ("אין תשובה במקורות הציבוריים", "101A, מידע ציבורי: תוך כמה שנים מתיישנת תביעה על הפרת חוזה?",
+    ("אין תשובה במקורות הציבוריים", "A-101, מידע ציבורי: תוך כמה שנים מתיישנת תביעה על הפרת חוזה?",
      "אין מספיק מידע", test_7),
 ]
 
