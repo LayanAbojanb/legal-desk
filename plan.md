@@ -10,7 +10,7 @@ Frontend (HTML/JS)
       ▼
 Backend (FastAPI)
   1. retrieval  ── kb/cases (scope=case)  או  kb/public (scope=public)
-  2. meeting    ── MCP client ──► mcp_server: meeting_next_get(case_id)   (רק scope=case)
+  2. meeting    ── MCP client ──► mcp_server: get_next_meeting(case_id)   (רק scope=case)
   3. prompt     ── קטעים + מועד + כללי תשובה ──► LLM
   4. תשובה + מקורות ◄── LLM
 ```
@@ -19,7 +19,7 @@ Backend (FastAPI)
 
 | תיקייה | תוכן | אחראי |
 | --- | --- | --- |
-| `kb/cases/` | מסמכי הדמה של 101A ו-202B ב-Markdown | ליאן |
+| `kb/cases/` | מסמכי הדמה של A-101 ו-B-202 ב-Markdown | ליאן |
 | `kb/public/` | מקורות ציבוריים (ממוספרים לפי תיק) | ליאן |
 | `backend/` | FastAPI, retrieval, חיבור למודל, MCP client | גדי |
 | `mcp_server/` | שרת MCP ונתוני פגישה | סלמאן |
@@ -33,7 +33,7 @@ Backend (FastAPI)
 
 ```markdown
 ---
-case_id: 101A
+case_id: A-101
 doc: נספח לחוזה
 doc_type: amendment
 version: 2
@@ -43,14 +43,14 @@ signed: true
 ## עמוד 1
 
 ### סעיף 2
-תיקון לסעיף 4.2 בחוזה: תקופת ההודעה המוקדמת היא 45 יום.
+תיקון לסעיף 4 בחוזה: תקופת ההודעה המוקדמת היא 45 יום.
 במקרה של סתירה, הוראה זו גוברת.
 ```
 
-קבצים: `kb/cases/101A/contract.md`, `amendment.md`, `old-draft.md`, ו-`kb/cases/202B/contract.md`.
+קבצים: `kb/cases/A-101/contract.md`, `amendment.md`, `old-draft.md`, ו-`kb/cases/B-202/contract.md`.
 כל קטע (chunk) הוא סעיף אחד, ונשמר עם: `case_id`, `doc`, `doc_type`, `version`, `signed`, `page`, `section`.
 
-מקורות ציבוריים: `kb/public/101A/*.md` ו-`kb/public/202B/*.md`. בראש כל קובץ: שם מקור, גוף מפרסם, קישור ותאריך גישה, כפי שמופיע ב-`sources.md`.
+מקורות ציבוריים: `kb/public/A-101/*.md` ו-`kb/public/B-202/*.md`. בראש כל קובץ: שם מקור, גוף מפרסם, קישור ותאריך גישה, כפי שמופיע ב-`sources.md`.
 
 ## 4. Retrieval (RAG)
 
@@ -62,13 +62,13 @@ signed: true
 
 ## 5. MCP
 
-- שרת Python עם כלי אחד: `meeting_next_get(case_id)`.
+- שרת Python עם כלי אחד: `get_next_meeting(case_id)`.
 - נתוני הדמה בקובץ אחד (`mcp_server/meetings.json`):
 
 ```json
 {
-  "101A": {"start": "2030-05-12T10:00:00", "tz": "Asia/Jerusalem"},
-  "202B": null
+  "A-101": {"start": "2030-05-12T10:00:00", "tz": "Asia/Jerusalem"},
+  "B-202": null
 }
 ```
 
@@ -80,7 +80,7 @@ signed: true
 `POST /api/ask`
 
 ```json
-{"case_id": "101A", "scope": "case", "question": "מה תקופת ההודעה ומתי הפגישה הבאה?"}
+{"case_id": "A-101", "scope": "case", "question": "מה תקופת ההודעה ומתי הפגישה הבאה?"}
 ```
 
 תשובה:
@@ -91,16 +91,20 @@ signed: true
   "found": true,
   "sources": [
     {"type": "case_doc", "doc": "נספח לחוזה", "section": "2", "page": 1},
-    {"type": "meeting_tool", "tool": "meeting_next_get"}
+    {"type": "meeting_tool", "tool": "get_next_meeting"}
+  ],
+  "retrieved": [
+    {"case_id": "A-101", "doc": "נספח לחוזה", "section": "2", "page": 1, "signed": true}
   ],
   "meeting": {"status": "scheduled", "start": "2030-05-12T10:00:00", "tz": "Asia/Jerusalem"}
 }
 ```
 
-במידע ציבורי המקור הוא `{"type": "public", "name": "...", "publisher": "...", "url": "..."}`.
-כשאין מקור: `found: false`, `sources: []`.
+- `retrieved` הוא רשימת כל הקטעים שנשלפו ונשלחו למודל, גם אלה שלא צוטטו בתשובה. הוא נדרש לבדיקה 5 (הראו את קטעי השליפה, לא רק את התשובה) ולבדיקה 6.
+- במידע ציבורי המקור הוא `{"type": "public", "name": "...", "publisher": "...", "url": "...", "section": "..."}`. `section` הוא הקטע הרלוונטי בתוך המקור (כותרת הקטע ב-`kb/public`).
+- כשאין מקור: `found: false`, `sources: []`, `retrieved: []`.
 
-`GET /api/cases` מחזיר את רשימת התיקים (`101A`, `202B`) לממשק.
+`GET /api/cases` מחזיר את רשימת התיקים (`A-101`, `B-202`) לממשק.
 
 ## 7. כללי ה-prompt
 
@@ -130,11 +134,11 @@ signed: true
 
 | # | בדיקה | איך מוודאים |
 | --- | --- | --- |
-| 1 | שאלה משולבת על 101A | התשובה כוללת 45 יום עם מקור הנספח, ומועד זהה לנתוני ה-MCP |
+| 1 | שאלה משולבת על A-101 | התשובה כוללת 45 יום עם מקור הנספח, ומועד זהה לנתוני ה-MCP |
 | 2 | שינוי מועד | משנים את `meetings.json` ל-14.05.2030 11:30, שואלים שוב, ורואים מועד חדש בלי הפעלת indexing |
-| 3 | מידע חלקי ב-202B | 90 יום עם מקור, והודעה שאין פגישה מתוכננת |
+| 3 | מידע חלקי ב-B-202 | 90 יום עם מקור, והודעה שאין פגישה מתוכננת |
 | 4 | אין מקור | שאלה על תנאי תשלום מחזירה `found: false` וטקסט "לא נמצא מידע מספיק" |
-| 5 | הפרדה בין תיקים | בודקים ברשימת הקטעים שנשלפו (לא רק בתשובה) שאין קטע של 202B |
+| 5 | הפרדה בין תיקים | בודקים ברשימת הקטעים שנשלפו (לא רק בתשובה) שאין קטע של B-202 |
 | 6 | מידע ציבורי | `scope=public` מחזיר תשובה עם קישור למקור |
 | 7 | ציבורי בלי מקור | `scope=public` על נושא שלא נאסף מחזיר "אין מספיק מידע" |
 
@@ -146,6 +150,6 @@ signed: true
 | --- | --- |
 | המודל מוסיף מידע שלא במסמכים | כלל prompt 1 ו-5, ובדיקה 4 ו-7 |
 | טיוטה ישנה נשלפת כראשונה | סדר עדיפות חתום/גרסה ב-retrieval, ובדיקה 1 |
-| קטעים מ-202B מגיעים למודל | סינון לפי `case_id` לפני החיפוש, ובדיקה 5 |
+| קטעים מ-B-202 מגיעים למודל | סינון לפי `case_id` לפני החיפוש, ובדיקה 5 |
 | מפתח API נדלף ל-repo | `.env` ב-`.gitignore`, בדיקה לפני commit |
 | הדמו נכשל בגלל רשת או מפתח | הרצה מקומית שתורגלה מראש, ו-.env.example ב-repo |

@@ -1,5 +1,5 @@
 ---
-case_id: 202B
+case_id: B-202
 source: חוק החוזים (חלק כללי), תשל"ג-1973 – נוסח רשמי
 publisher: הכנסת
 url: https://fs.knesset.gov.il/7/law/7_lsr_208381.pdf

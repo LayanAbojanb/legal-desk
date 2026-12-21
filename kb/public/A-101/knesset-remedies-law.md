@@ -1,5 +1,5 @@
 ---
-case_id: 101A
+case_id: A-101
 source: חוק החוזים (תרופות בשל הפרת חוזה), תשל"א-1970 – נוסח רשמי
 publisher: הכנסת
 url: https://fs.knesset.gov.il/7/law/7_lsr_211750.pdf

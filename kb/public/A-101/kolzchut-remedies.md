@@ -1,5 +1,5 @@
 ---
-case_id: 101A
+case_id: A-101
 source: כל-זכות – חוק החוזים (תרופות בשל הפרת חוזה)
 publisher: כל-זכות
 url: https://www.kolzchut.org.il/he/%D7%97%D7%95%D7%A7_%D7%94%D7%97%D7%95%D7%96%D7%99%D7%9D_(%D7%AA%D7%A8%D7%95%D7%A4%D7%95%D7%AA_%D7%91%D7%A9%D7%9C_%D7%94%D7%A4%D7%A8%D7%AA_%D7%97%D7%95%D7%96%D7%94)

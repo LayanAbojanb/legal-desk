@@ -1,12 +1,12 @@
 ---
-case_id: 202B
+case_id: B-202
 doc: הסכם שירותים נפרד
 doc_type: contract
 version: 1
 signed: true
 ---
 
-# הסכם שירותים – תיק 202B
+# הסכם שירותים – תיק B-202
 
 ## עמוד 1
 
