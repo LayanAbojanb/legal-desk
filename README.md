@@ -42,6 +42,7 @@ LLM_MODEL=<שם המודל>
 ```
 
 אם הספק לא תומך ב-`json_schema`, מוסיפים `LLM_RESPONSE_FORMAT=json_object` או `none`.
+תשובה ראשונה עלולה להימשך כחצי דקה. אם מתקבלת שגיאה 502 עם `ReadTimeout` בלוג, מוסיפים `LLM_TIMEOUT_SECONDS=90`.
 כל ההגדרות מפורטות ב-[backend/README.md](backend/README.md).
 
 הפעלה:
