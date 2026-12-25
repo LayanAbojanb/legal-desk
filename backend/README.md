@@ -163,7 +163,7 @@ python -m pytest backend/tests -m real_llm                       # המודל ה
 
 ## מגבלות ומשימות פתוחות
 
-- **טרם נבדק עם מודל אמיתי.** אחרי הגדרת מפתח: `python -m pytest backend/tests -m real_llm`, ואז `python tests/run_tests.py`.
+- **נבדק עם מודל אמיתי.** שבע בדיקות הקבלה עברו עם gemini-3.5-flash (ראו `test-results.md`). עם מודל אחר מריצים שוב: `python -m pytest backend/tests -m real_llm`, ואז `python tests/run_tests.py`.
 - החיפוש מילולי. שאלה בניסוח רחוק מאוד מהמסמך עלולה להחזיר "לא נמצא מידע מספיק". מוסיפים מילים ב-`SYNONYM_GROUPS`.
 - שאלה על פגישה מזוהה לפי "פגישה", "ניפגש" וצורות דומות.
 - הבדיקה תופסת מספרים, מועדים ומקורות שגויים, אבל לא כל ניסוח מטעה. עורך הדין צריך לקרוא את המקור.
